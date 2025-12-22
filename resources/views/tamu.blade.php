@@ -99,6 +99,19 @@
                     <input type="text" class="form-control" id="asal_instansi" name="asal_instansi" required placeholder="">
                 </div>
                 
+                <!-- Perubahan di file view (tamu.blade.php atau sejenisnya) -->
+                <div class="mb-3">
+                    <label for="tujuan_bertemu" class="form-label mb-0 fw-bold">5. Tujuan Bertemu (Pegawai)</label>
+                    <select class="form-select" id="tujuan_bertemu" name="tujuan_bertemu" required>
+                        <option value="" disabled selected>-- Pilih Nama --</option>
+                        
+                        <!-- PENTING: Value di sini harus SAMA PERSIS dengan key di $employeeChats di Controller -->
+                        <option value="I Kadek Dwi Andika">I Kadek Dwi Andika - Presiden</option>
+                        <!-- Tambahkan pegawai lain di sini -->
+                        
+                    </select>
+                </div>
+
                 <div class="mb-4">
                     <label for="keperluan" class="form-label mb-0 fw-bold">6. Keperluan (Deskripsi)</label>
                     <textarea class="form-control" id="keperluan" name="keperluan" rows="3" required></textarea>

@@ -13,9 +13,28 @@ use Maatwebsite\Excel\Facades\Excel;
 
 class DashboardController extends Controller
 {
-    public function index()
+    /**
+     * Tampilkan dashboard dan data buku tamu dengan kontrol paginasi.
+     * * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\View\View
+     */
+    public function index(Request $request)
     {
-        // 1. Menghitung Statistik Pengunjung
+        // 1. Menentukan Jumlah Data Per Halaman (per_page)
+        
+        // Daftar nilai yang diizinkan
+        $allowedPerPages = [10, 25, 35, 50];
+        
+        // Ambil nilai 'per_page' dari request. 
+        // Lakukan validasi: jika nilai tidak ada atau tidak valid, gunakan default 10.
+        $perPage = $request->get('per_page');
+        
+        // Konversi ke integer dan cek apakah termasuk dalam daftar yang diizinkan
+        $perPage = in_array((int)$perPage, $allowedPerPages) ? (int)$perPage : 10;
+
+
+        // 2. Menghitung Statistik Pengunjung
+        // ... (Kode statistik Anda tetap sama) ...
 
         // Ambil tanggal awal dan akhir bulan ini
         $startOfMonth = Carbon::now()->startOfMonth();
@@ -27,23 +46,27 @@ class DashboardController extends Controller
 
         // Hitung pengunjung bulan ini
         $visitorCountMonth = Guestbook::whereBetween('tanggal', [$startOfMonth, $endOfMonth])
-                                    ->count();
+                                     ->count();
 
         // Hitung pengunjung tahun ini
-        // Karena data buku tamu pasti bertambah, jumlah pengunjung tahun ini 
-        // bisa saja dihitung dari awal tahun
         $visitorCountYear = Guestbook::whereBetween('tanggal', [$startOfYear, $endOfYear])
-                                   ->count();
+                                    ->count();
 
-        // 2. Mengambil Data Buku Tamu untuk Tabel (dengan Pagination)
+        // 3. Mengambil Data Buku Tamu untuk Tabel (dengan Pagination)
 
-        // Ambil data buku tamu terbaru, maksimal 10 data per halaman (sesuai permintaan)
+        // Gunakan variabel $perPage yang sudah divalidasi dan ditentukan
         $guestbooks = Guestbook::orderBy('tanggal', 'desc') // Urutkan dari yang terbaru
-                               ->paginate(10); // Maksimal 10 data per halaman
+                               ->paginate($perPage); 
 
-        // 3. Kirim semua data ke View
+        // 4. Kirim semua data ke View
         return view('dashboard.index', compact('visitorCountMonth', 'visitorCountYear', 'guestbooks'));
 
         
+    }
+    
+    // Asumsi: Method exportExcel ada di sini, jika ada
+    public function exportExcel()
+    {
+        // return Excel::download(new GuestbookExport, 'guestbooks.xlsx');
     }
 }
